@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: 331-backend
+  profiles:
+    active:
+      - manual
+  datasource:
+    url: jdbc:mysql://localhost:3307/OlympicDb?createDatabaseIfNotExist=true&autoReconnect=true&characterEncoding=UTF-8&allowMultiQueries=true&allowPublicKeyRetrieval=true&useSSL=false&useUnicode=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: password
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: create
+  servlet:
+    multipart:
+      max-file-size: 10MB
+  main:
+    allow-bean-definition-overriding: true
+application:
+  security:
+    jwt:
+      secret-key: 61a0a23a36fce7ebf5485b45baf9ac26de739cba63867f1a2293a66fdb00ef588f96f914731d7645c5e2085a6277bd68376c233bc334f563b820de850e972cd7c4e3500043697a7f390368f8df78751333c0966fc5633d63d0776c3ca283dd926e9f79e7284de87f725fed7a8f9a8bbc7d0cf338b5e49d0b767b5c378284a557b1f50b444937c64818586611196db657c723ed5462eb9321fa4c379d0faa8802ac554d22a97f81a98fc7208df6633d5ccdc4206f5bda195de881704f20fe41e8b64b9a96524360c8f211d12fa85ef30d5021d2e5278ae6ab9d7598ec3cde2297a8cd30e13ea58ec2a91eb31616c6b29565e57289b42844ce9d8fb0e1a281ee3aedb594a21e7e42abd8046d73c9631937c24df1a54a4151c044803469acbea1d8f8607524b373c6b5fbcce1a36be201587cb69c6fe90a1d3ea7f9a4bf09e71582b1127c912a61525fcddfe9886f5ed31d2ac730145aec22f0a38c39c3e5c58ae3882360bf18e8316e68c4f0bc7ba58bfbbd84408415db30e24345839aa3f7f809e6288385aa413876a24b7fa41da4fa86708856472239c109453c17cba011e1199864b151ca260034b6ba312e7c730ccc2c88a327f86452c24d14b848fabb9cb58fa6a34203317cb4e3d8342c9f69beccdf1c203907d846e2bc3fc710346c1af799dbc9e6239bdffdf7807b0b0620c999c1388d660fb0caf3dc404a71e69682f0
+      expiration: 86400000  # 86400000 ms = 1 day
+      refresh-token:
+        expiration: 604800000  # 604800000 ms = 7 days
+
+
+
