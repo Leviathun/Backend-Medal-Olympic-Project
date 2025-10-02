@@ -20,12 +20,10 @@ public class Application {
 			@Override
 			public void addCorsMappings(CorsRegistry registry) {
 				registry.addMapping("/**")
-						.allowedOrigins("http://localhost:5173")
-						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-						.allowedHeaders("*")
-
-						.exposedHeaders("x-total-count", "Authorization", "Access-Control-Allow-Origin",
-								"Access-Control-Allow-Credentials");
+						.allowedOrigins("http://localhost:5173") // Allow frontend origin
+						.allowedMethods("GET", "POST", "DELETE", "PUT", "OPTIONS") // Specify allowed methods
+						.allowedHeaders("*") // Allow all headers
+						.exposedHeaders("x-total-count"); // Expose specific headers
 			}
 		};
 	}

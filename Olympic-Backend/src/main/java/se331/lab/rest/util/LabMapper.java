@@ -5,8 +5,11 @@ import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 import se331.lab.rest.dto.*;
 import se331.lab.rest.entity.*;
+import se331.lab.rest.security.user.User;
+import se331.lab.rest.security.user.UserDTO;
 
 import java.util.List;
+import java.util.Optional;
 
 @Mapper
 public interface LabMapper {
@@ -28,6 +31,10 @@ public interface LabMapper {
     CountrySportDTO toCountrySportDTO(CountrySport countrySport);
     List<CountrySportDTO> toCountrySportDTOList(List<CountrySport> countrySports);
 
+    // USER
+    UserDTO getUser(User user);
+    List<UserDTO> getUser(List<User> users);
+    UserDTO getUser(Optional<User> user);
 
 //    CommentDTO getCommentDTO(Comment comment);
 //    List<CommentDTO> getCommentDTO(List<Comment> comments);
