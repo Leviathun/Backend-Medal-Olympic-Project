@@ -15,6 +15,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 
+import java.util.List;
+
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -24,29 +26,42 @@ public class SecurityConfiguration {
   private final AuthenticationProvider authenticationProvider;
   private final LogoutHandler logoutHandler;
 
-  @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-      http.headers((headers) -> {
-          headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable);
-      });
+        http.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable));
 
-      http.csrf(AbstractHttpConfigurer::disable)
-              .authorizeHttpRequests((authorize) -> {
-                  authorize.anyRequest().permitAll();
-              })
-              .sessionManagement((session) -> {
-                  session.sessionCreationPolicy(SessionCreationPolicy.STATELESS);
-              })
-              .authenticationProvider(authenticationProvider)
-              .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-              .logout((logout) -> {
-                  logout.logoutUrl("/api/v1/auth/logout");
-                  logout.addLogoutHandler(logoutHandler);
-                  logout.logoutSuccessHandler((request, response, authentication) -> SecurityContextHolder.clearContext());
-              });
+        http
+                .cors(cors -> cors.configurationSource(request -> {
+                    var corsConfig = new org.springframework.web.cors.CorsConfiguration();
+                    corsConfig.setAllowedOrigins(List.of("http://localhost:5173"));
+                    corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                    corsConfig.setAllowedHeaders(List.of("*"));
+                    corsConfig.setAllowCredentials(true);
+                    return corsConfig;
+                }))
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(authorize -> authorize
+                        // ✅ เปิดให้ auth endpoints ไม่ต้อง login
+                        .requestMatchers("/api/v1/auth/**").permitAll()
 
-      return http.build();
+                        // ✅ อนุญาต preflight CORS
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-  }
+                        // ❌ ที่เหลือทั้งหมดต้อง login
+                        .anyRequest().authenticated()
+                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authenticationProvider)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .logout(logout -> {
+                    logout.logoutUrl("/api/v1/auth/logout");
+                    logout.addLogoutHandler(logoutHandler);
+                    logout.logoutSuccessHandler((request, response, authentication) -> SecurityContextHolder.clearContext());
+                });
+
+        return http.build();
+    }
+
+
 }
